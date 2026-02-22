@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Álgebra con Retroalimentación Progresiva</title>
+
+<style>
+body { font-family: Arial; margin: 30px; }
+input, button { padding: 6px; margin: 5px 0; }
+.error { color: red; }
+.correcto { color: green; }
+.sugerencia { color: #b36b00; }
+.panel { border: 1px solid #ccc; padding: 15px; border-radius: 8px; margin-top: 20px; }
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+
+<h1>Práctica de Álgebra</h1>
+
+<div id="inicio">
+<label>Nombre del estudiante:</label><br>
+<input type="text" id="nombre">
+<br>
+<button onclick="iniciar()">Comenzar</button>
+<p id="mensajeInicio" class="error"></p>
+</div>
+
+<div id="quiz" class="hidden">
+<h2 id="pregunta"></h2>
+
+<input type="text" id="respuesta">
+<br>
+<button onclick="verificar()">Verificar</button>
+
+<p id="retro"></p>
+<p id="ayuda" class="sugerencia"></p>
+<p id="intentos"></p>
+
+<button id="siguiente" disabled onclick="siguiente()">Siguiente</button>
+</div>
+
+<script>
+
+let preguntas = [
+{
+texto: "Si 2x + 4 = 10, ¿cuánto vale x?",
+respuesta: "3",
+nivel1: "Puede que no estés aislando correctamente la variable.",
+nivel2: "Paso 1: Resta 4 a ambos lados. Paso 2: Divide entre 2.",
+nivel3: "Haz esto: 10 - 4 = 6. Luego 6 ÷ 2 = ?"
+},
+{
+texto: "Factoriza: x² - 16",
+respuesta: "(x-4)(x+4)",
+nivel1: "Tal vez no reconoces la diferencia de cuadrados.",
+nivel2: "Recuerda la fórmula: a² - b² = (a-b)(a+b).",
+nivel3: "16 es 4². Entonces piensa en (x - 4)(x + 4)."
+},
+{
+texto: "Si 5x = 45, ¿cuánto vale x?",
+respuesta: "9",
+nivel1: "Puede que no estés eliminando el 5 correctamente.",
+nivel2: "Para despejar x cuando multiplica, divide ambos lados.",
+nivel3: "45 ÷ 5 = ?"
+},
+{
+texto: "Resuelve: 3x - 7 = 8",
+respuesta: "5",
+nivel1: "Puede que olvidaste eliminar el -7.",
+nivel2: "Suma 7 a ambos lados antes de dividir.",
+nivel3: "8 + 7 = 15. Luego 15 ÷ 3 = ?"
+},
+{
+texto: "Simplifica: 4(x+2)",
+respuesta: "4x+8",
+nivel1: "Tal vez no aplicaste la propiedad distributiva.",
+nivel2: "Multiplica 4 por cada término dentro del paréntesis.",
+nivel3: "4 × x = 4x y 4 × 2 = 8."
+}
+];
+
+let indice = 0;
+let intentosActual = 0;
+let estudiante = "";
+let registro = [];
+
+function iniciar() {
+let nombreInput = document.getElementById("nombre").value.trim();
+if(nombreInput === "") {
+document.getElementById("mensajeInicio").innerText = "Debes ingresar tu nombre.";
+return;
+}
+estudiante = nombreInput;
+document.getElementById("inicio").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+cargarPregunta();
+}
+
+function cargarPregunta() {
+document.getElementById("pregunta").innerText = preguntas[indice].texto;
+document.getElementById("respuesta").value = "";
+document.getElementById("retro").innerText = "";
+document.getElementById("ayuda").innerText = "";
+document.getElementById("siguiente").disabled = true;
+intentosActual = 0;
+document.getElementById("intentos").innerText = "";
+}
+
+function verificar() {
+let resp = document.getElementById("respuesta").value.trim().toLowerCase();
+if(resp === "") return;
+
+intentosActual++;
+
+if(resp === preguntas[indice].respuesta.toLowerCase()) {
+document.getElementById("retro").innerHTML = "✔ Correcto.";
+document.getElementById("retro").className = "correcto";
+document.getElementById("ayuda").innerText = "";
+document.getElementById("siguiente").disabled = false;
+
+registro.push({
+nombre: estudiante,
+pregunta: preguntas[indice].texto,
+intentos: intentosActual
+});
+
+} else {
+document.getElementById("retro").innerHTML = "✘ Respuesta incorrecta.";
+document.getElementById("retro").className = "error";
+
+if(intentosActual === 1){
+document.getElementById("ayuda").innerText = preguntas[indice].nivel1;
+}
+else if(intentosActual === 2){
+document.getElementById("ayuda").innerText = preguntas[indice].nivel2;
+}
+else{
+document.getElementById("ayuda").innerText = preguntas[indice].nivel3;
+}
+}
+
+document.getElementById("intentos").innerText = "Intentos: " + intentosActual;
+}
+
+function siguiente() {
+indice++;
+if(indice < preguntas.length){
+cargarPregunta();
+} else {
+document.getElementById("quiz").innerHTML =
+"<h2>Práctica completada</h2><p>El error es parte del aprendizaje.</p>";
+}
+}
+
+</script>
+
+</body>
+</html>
